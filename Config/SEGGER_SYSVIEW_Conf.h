@@ -80,6 +80,8 @@ Additional information:
 */
 
 #define SEGGER_SYSVIEW_RTT_BUFFER_SIZE  65536
+#define SEGGER_SYSVIEW_SECTION          ".trace_ram"
+#define SEGGER_SYSVIEW_ID_SHIFT         2
 
 #endif  // SEGGER_SYSVIEW_CONF_H
 

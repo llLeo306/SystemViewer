@@ -91,7 +91,7 @@ Revision: $Rev: 24316 $
 #endif
 
 #ifndef   BUFFER_SIZE_UP
-  #define BUFFER_SIZE_UP                            (8192)  // Size of the buffer for terminal output of target, up to host (Default: 1k)
+  #define BUFFER_SIZE_UP                            (1024)  // Size of the buffer for terminal output of target, up to host (Default: 1k)
 #endif
 
 #ifndef   BUFFER_SIZE_DOWN
@@ -146,12 +146,28 @@ Revision: $Rev: 24316 $
   #define SEGGER_RTT_MAX_INTERRUPT_PRIORITY         (0x20)   // Interrupt priority to lock on SEGGER_RTT_LOCK on Cortex-M3/4 (Default: 0x20)
 #endif
 
+#ifndef   SEGGER_RTT_LOCK
+  #define SEGGER_RTT_LOCK()   {                                                                   \
+                                  unsigned int _SEGGER_RTT__LockState;                            \
+                                  __asm volatile ("mrs   %0, primask  \n\t"                       \
+                                                  "cpsid i            \n\t"                       \
+                                                  : "=r" (_SEGGER_RTT__LockState)                 \
+                                                  :                                               \
+                                                  : "memory");                                    \
+
+  #define SEGGER_RTT_UNLOCK()    __asm volatile ("msr   primask, %0  \n\t"                       \
+                                                  :                                               \
+                                                  : "r" (_SEGGER_RTT__LockState)                 \
+                                                  : "memory");                                    \
+                                }
+#endif
+
 /*********************************************************************
 *
 *       RTT lock configuration for SEGGER Embedded Studio,
 *       Rowley CrossStudio and GCC
 */
-#if ((defined(__SES_ARM) || defined(__SES_RISCV) || defined(__CROSSWORKS_ARM) || defined(__GNUC__) || defined(__clang__)) && !defined (__CC_ARM) && !defined(WIN32))
+#if !defined(SEGGER_RTT_LOCK) && ((defined(__SES_ARM) || defined(__SES_RISCV) || defined(__CROSSWORKS_ARM) || defined(__GNUC__) || defined(__clang__)) && !defined (__CC_ARM) && !defined(WIN32))
   #if (defined(__ARM_ARCH_6M__) || defined(__ARM_ARCH_8M_BASE__))
     #define SEGGER_RTT_LOCK()   {                                                                   \
                                     unsigned int _SEGGER_RTT__LockState;                                         \
